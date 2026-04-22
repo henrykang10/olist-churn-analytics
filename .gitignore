@@ -1,0 +1,24 @@
+# Data files (too large for GitHub, download from Kaggle)
+data/
+output/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+venv/
+.venv/
+
+# macOS
+.DS_Store
+
+# Power BI temp files
+*.pbix.lock
+
+# EDA plot outputs (optional — include if you want screenshots in repo)
+# output/plot_*.png

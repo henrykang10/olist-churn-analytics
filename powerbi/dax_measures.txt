@@ -1,0 +1,248 @@
+# Power BI DAX Measures Reference
+# Olist E-Commerce Customer Churn Analytics
+# ============================================================
+# Copy each measure into Power BI: Home → New Measure
+# Table references: customers_churn, orders_enriched, rfm_summary, state_summary, monthly_trends
+# ============================================================
+
+
+# ──────────────────────────────────────────────────────────────
+# PAGE 1: EXECUTIVE KPI CARDS
+# ──────────────────────────────────────────────────────────────
+
+Total Customers = 
+COUNTROWS(customers_churn)
+
+Churned Customers = 
+CALCULATE(
+    COUNTROWS(customers_churn),
+    customers_churn[churned] = 1
+)
+
+Retained Customers = 
+CALCULATE(
+    COUNTROWS(customers_churn),
+    customers_churn[churned] = 0
+)
+
+Churn Rate = 
+DIVIDE(
+    [Churned Customers],
+    [Total Customers],
+    0
+)
+
+Retention Rate = 
+1 - [Churn Rate]
+
+Total Revenue = 
+SUM(orders_enriched[order_value])
+
+Revenue At Risk = 
+CALCULATE(
+    SUM(customers_churn[total_spend]),
+    customers_churn[churned] = 1
+)
+
+Revenue At Risk % = 
+DIVIDE(
+    [Revenue At Risk],
+    SUM(customers_churn[total_spend]),
+    0
+)
+
+Avg Order Value = 
+AVERAGE(orders_enriched[order_value])
+
+Avg Review Score = 
+AVERAGE(customers_churn[avg_review_score])
+
+Avg Delivery Delay (Days) = 
+AVERAGE(customers_churn[avg_delivery_delay])
+
+Pct Orders Late = 
+AVERAGEX(
+    customers_churn,
+    customers_churn[pct_late_orders]
+)
+
+Total Orders = 
+COUNTROWS(orders_enriched)
+
+
+# ──────────────────────────────────────────────────────────────
+# PAGE 2: RFM SEGMENTATION
+# ──────────────────────────────────────────────────────────────
+
+Segment Churn Rate = 
+DIVIDE(
+    CALCULATE(COUNTROWS(customers_churn), customers_churn[churned] = 1),
+    COUNTROWS(customers_churn),
+    0
+)
+
+Segment Avg Spend = 
+AVERAGE(customers_churn[total_spend])
+
+Segment Customer Count = 
+COUNTROWS(customers_churn)
+
+Segment Revenue = 
+SUM(customers_churn[total_spend])
+
+Segment Revenue Share = 
+DIVIDE(
+    [Segment Revenue],
+    CALCULATE(SUM(customers_churn[total_spend]), ALL(customers_churn[rfm_segment])),
+    0
+)
+
+Avg Recency Days = 
+AVERAGE(customers_churn[recency_days])
+
+Avg Order Count Per Customer = 
+AVERAGE(customers_churn[order_count])
+
+High Risk Customer Count = 
+CALCULATE(
+    COUNTROWS(customers_churn),
+    customers_churn[rfm_segment] IN {"Lost", "Hibernating", "At Risk"}
+)
+
+
+# ──────────────────────────────────────────────────────────────
+# PAGE 3: CHURN DRIVERS
+# ──────────────────────────────────────────────────────────────
+
+Churned Avg Delivery Delay = 
+CALCULATE(
+    AVERAGE(customers_churn[avg_delivery_delay]),
+    customers_churn[churned] = 1
+)
+
+Retained Avg Delivery Delay = 
+CALCULATE(
+    AVERAGE(customers_churn[avg_delivery_delay]),
+    customers_churn[churned] = 0
+)
+
+Delay Gap = 
+[Churned Avg Delivery Delay] - [Retained Avg Delivery Delay]
+
+Churned Avg Review Score = 
+CALCULATE(
+    AVERAGE(customers_churn[avg_review_score]),
+    customers_churn[churned] = 1
+)
+
+Retained Avg Review Score = 
+CALCULATE(
+    AVERAGE(customers_churn[avg_review_score]),
+    customers_churn[churned] = 0
+)
+
+Review Score Gap = 
+[Churned Avg Review Score] - [Retained Avg Review Score]
+
+Churn Rate by Payment Type = 
+DIVIDE(
+    CALCULATE(COUNTROWS(customers_churn), customers_churn[churned] = 1),
+    COUNTROWS(customers_churn),
+    0
+)
+
+Avg Churn Probability = 
+AVERAGE(customers_churn[churn_probability])
+
+High Risk Count = 
+CALCULATE(
+    COUNTROWS(customers_churn),
+    customers_churn[churn_risk_tier] = "High Risk"
+)
+
+High Risk Revenue = 
+CALCULATE(
+    SUM(customers_churn[total_spend]),
+    customers_churn[churn_risk_tier] = "High Risk"
+)
+
+
+# ──────────────────────────────────────────────────────────────
+# PAGE 4: GEO / STATE ANALYSIS
+# ──────────────────────────────────────────────────────────────
+
+State Churn Rate = 
+DIVIDE(
+    CALCULATE(COUNTROWS(customers_churn), customers_churn[churned] = 1),
+    COUNTROWS(customers_churn),
+    0
+)
+
+State Customer Volume = 
+COUNTROWS(customers_churn)
+
+State Avg Delivery Delay = 
+AVERAGE(customers_churn[avg_delivery_delay])
+
+State Revenue = 
+SUM(customers_churn[total_spend])
+
+State Revenue At Risk = 
+CALCULATE(
+    SUM(customers_churn[total_spend]),
+    customers_churn[churned] = 1
+)
+
+
+# ──────────────────────────────────────────────────────────────
+# PAGE 5: TREND ANALYSIS
+# ──────────────────────────────────────────────────────────────
+
+Monthly Revenue = 
+SUM(monthly_trends[total_revenue])
+
+Monthly Orders = 
+SUM(monthly_trends[order_count])
+
+Monthly Avg Order Value = 
+DIVIDE([Monthly Revenue], [Monthly Orders], 0)
+
+Monthly Avg Review = 
+AVERAGE(monthly_trends[avg_review_score])
+
+Monthly Pct Late = 
+AVERAGE(monthly_trends[pct_late])
+
+MoM Revenue Growth = 
+VAR CurrentMonth = [Monthly Revenue]
+VAR PrevMonth = CALCULATE(
+    [Monthly Revenue],
+    DATEADD(monthly_trends[order_yearmonth], -1, MONTH)
+)
+RETURN
+DIVIDE(CurrentMonth - PrevMonth, PrevMonth, BLANK())
+
+
+# ──────────────────────────────────────────────────────────────
+# CONDITIONAL FORMATTING HELPERS
+# ──────────────────────────────────────────────────────────────
+
+# Use these in conditional formatting rules on visuals
+
+Churn Rate Color = 
+SWITCH(
+    TRUE(),
+    [Churn Rate] >= 0.8, "#c0392b",   -- Red: critical
+    [Churn Rate] >= 0.6, "#e67e22",   -- Orange: warning
+    [Churn Rate] >= 0.4, "#f1c40f",   -- Yellow: moderate
+    "#2ecc71"                          -- Green: healthy
+)
+
+Delivery Delay Color = 
+SWITCH(
+    TRUE(),
+    [Avg Delivery Delay (Days)] >= 5, "#c0392b",
+    [Avg Delivery Delay (Days)] >= 2, "#e67e22",
+    [Avg Delivery Delay (Days)] >= 0, "#f1c40f",
+    "#2ecc71"
+)
