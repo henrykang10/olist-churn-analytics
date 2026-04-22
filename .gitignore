@@ -22,3 +22,4 @@ venv/
 
 # EDA plot outputs (optional — include if you want screenshots in repo)
 # output/plot_*.png
+powerbi/*.pbix
