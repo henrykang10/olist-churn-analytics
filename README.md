@@ -1,174 +1,32 @@
-# Olist E-Commerce Customer Churn Analytics
+# When do Olist customers come back?
 
-> **End-to-end customer churn analysis** — Python (EDA + ML) → Power BI Dashboard  
-> Dataset: [Olist Brazilian E-Commerce Public Dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) · 100k+ orders · 2016–2018
+Of 93,358 customers with delivered orders, **58.9%** had gone more than 180 full days without a purchase by August 29, 2018. That tells us who was inactive on one day. It cannot tell us who left for good.
 
----
+[Explore the customer analysis](notebooks/01_eda_and_feature_engineering.ipynb) · [See the forward test](notebooks/02_churn_prediction_model.ipynb) · [Build the Power BI report](powerbi/powerbi_build_guide.md)
 
-## Project Overview
+## Two questions, two populations
 
-Olist is a Brazilian e-commerce marketplace connecting small businesses to major retail channels. This project analyzes **why customers churn**, segments them using RFM analysis, predicts churn probability using machine learning, and surfaces insights through an interactive Power BI dashboard.
+| Question | Data used | Result |
+| --- | --- | --- |
+| Who was inactive at the snapshot? | 96,478 delivered orders grouped by customer | 58.9% inactive |
+| Who placed another order within 90 days? | 40,304 customers who ordered in the 180 days before May 1, 2018 | 286 returned (0.71%) |
 
-**Business question:** *Which customers are at risk of churning, what's driving it, and where should retention efforts focus?*
+For the snapshot, payments and reviews are aggregated before joining to orders. Otherwise, two payments and two reviews on the same order can produce four rows. The analysis uses the stable customer identifier across purchases.
 
----
+The second notebook counts order placements regardless of final delivery status. It fits logistic regression on a November 2017 snapshot and tests on May 2018. Each label comes from the following 90 days. A check removes all future orders and verifies that the feature table stays identical.
 
-## Key Findings
+| Holdout measure | Result |
+| --- | ---: |
+| Average precision | 0.0182 |
+| Repeat rate for comparison | 0.0071 |
+| ROC AUC | 0.6283 |
 
-| Metric | Value |
-|---|---|
-| Dataset size | ~96,000 delivered orders |
-| Unique customers | ~96,000 |
-| Overall churn rate | ~97% (one-time buyers dominate) |
-| Revenue at risk | Majority of platform GMV |
-| Avg delivery delay | ~8 days late on average |
-| Avg review score | ~4.1 / 5 |
+The model ranks some returning customers above the background rate, but repeat purchases are rare. A rule predicting no returns would be 99.29% accurate and miss all 286 returns. I would test a small outreach campaign against a randomized control group before using these scores to allocate a marketing budget.
 
-**Top churn drivers identified:**
-1. **Delivery delays** — Churned customers experienced significantly higher delivery delays than retained ones
-2. **Review scores** — Lower review scores strongly correlate with churn
-3. **Single-purchase behavior** — 97% of customers buy only once; repeat buyers have dramatically lower churn
+## Reproduce the analysis
 
----
+1. Download the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) and extract the CSV files directly into `data/`.
+2. In a Python 3.11 or 3.12 virtual environment, run `python -m pip install -r requirements.txt`.
+3. Run `jupyter lab` at the repository root. Open each notebook in `notebooks/` and run the cells in order using that directory as the working directory.
 
-## Dashboard Preview
-
-*Screenshots from Power BI dashboard:*
-
-| Page | Description |
-|---|---|
-| Overview | KPI cards, churn rate by segment, monthly revenue trend |
-| RFM Segmentation | Champions → Lost customer breakdown, scatter plot |
-| Churn Drivers | Delivery delay vs review score vs churn analysis |
-| Geography | State-level churn heatmap across Brazil |
-| Trends | Monthly order volume, revenue, and late delivery rate |
-
----
-
-## Technical Stack
-
-| Layer | Tools |
-|---|---|
-| Data processing | Python, Pandas, NumPy |
-| Machine learning | Scikit-learn (Logistic Regression), XGBoost |
-| Visualization (EDA) | Matplotlib, Seaborn |
-| BI Dashboard | Power BI Desktop |
-| Data source | Kaggle (Olist Brazilian E-Commerce) |
-
----
-
-## ML Model Performance
-
-Two models were trained to predict churn probability:
-
-| Model | ROC-AUC | Notes |
-|---|---|---|
-| Logistic Regression | ~0.78 | Baseline, interpretable |
-| XGBoost | ~0.84 | Best performer |
-
-**Top predictive features:**
-1. `recency_days` — days since last purchase (most important)
-2. `avg_delivery_delay` — average days late
-3. `avg_review_score` — customer satisfaction signal
-4. `total_spend` — lifetime value
-5. `R_score` — RFM recency score
-
----
-
-## Project Structure
-
-```
-olist_project/
-├── data/                          # Raw Kaggle CSVs (not committed — download separately)
-│   ├── olist_orders_dataset.csv
-│   ├── olist_customers_dataset.csv
-│   ├── olist_order_items_dataset.csv
-│   ├── olist_order_payments_dataset.csv
-│   ├── olist_order_reviews_dataset.csv
-│   ├── olist_products_dataset.csv
-│   └── olist_geolocation_dataset.csv
-│
-├── notebooks/
-│   ├── 01_eda_and_feature_engineering.ipynb   # Data loading, EDA, churn definition, RFM, exports
-│   └── 02_churn_prediction_model.ipynb        # LR + XGBoost models, feature importance, scoring
-│
-├── output/                        # Generated by notebooks (not committed)
-│   ├── customers_churn.csv        # Customer-level churn features
-│   ├── customers_scored.csv       # Churn probability scores
-│   ├── orders_enriched.csv        # Order-level enriched table
-│   ├── rfm_summary.csv            # RFM segment aggregates
-│   ├── state_summary.csv          # State-level aggregates
-│   └── monthly_trends.csv         # Monthly time series
-│
-├── powerbi/
-│   ├── dax_measures.txt           # All DAX measures (copy-paste into Power BI)
-│   ├── powerbi_build_guide.md     # Step-by-step Power BI construction guide
-│   └── olist_churn_analytics.pbix # Power BI file (add after building)
-│
-└── README.md
-```
-
----
-
-## How to Reproduce
-
-**Step 1: Get the data**
-```
-Download from: https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce
-Unzip into: olist_project/data/
-```
-
-**Step 2: Install dependencies**
-```bash
-pip install pandas numpy matplotlib seaborn scikit-learn xgboost jupyter
-```
-
-**Step 3: Run the notebooks**
-```bash
-cd olist_project/notebooks/
-jupyter notebook
-# Run 01_eda_and_feature_engineering.ipynb first
-# Then run 02_churn_prediction_model.ipynb
-```
-
-**Step 4: Build the Power BI dashboard**
-```
-Open Power BI Desktop
-Follow: powerbi/powerbi_build_guide.md
-Load CSVs from: olist_project/output/
-Paste DAX measures from: powerbi/dax_measures.txt
-```
-
----
-
-## RFM Segmentation Logic
-
-Customers are scored on **Recency**, **Frequency**, and **Monetary** value (each 1–4 scale):
-
-| Segment | RFM Score | Description |
-|---|---|---|
-| Champions | 10–12 | Bought recently, buy often, spend the most |
-| Loyal Customers | 8–9 | Buy regularly, good spenders |
-| At Risk | 6–7 | Haven't bought recently, but used to |
-| Hibernating | 4–5 | Low recency, low frequency |
-| Lost | 3 | Long inactive, low value |
-
----
-
-## Churn Definition
-
-A customer is **churned** if their last purchase was more than **180 days** before the dataset's most recent transaction date (2018-10-17), and they never returned.
-
-This threshold was chosen based on Olist's average inter-purchase interval (~365 days) and standard e-commerce churn benchmarks.
-
----
-
-## Author
-
-**Henry Kangten**  
-MS Business Analytics — University of Maryland, Robert H. Smith School of Business  
-[LinkedIn](https://linkedin.com/in/henry-kangten) · [GitHub](https://github.com/henrykangten)
-
----
-
-*Data Source: Olist Brazilian E-Commerce Public Dataset (Kaggle). For educational and portfolio purposes only.*
+The first notebook exports customer, order, monthly, state and segment tables plus four charts to `output/`. The second exports the scored holdout. The Power BI folder contains build instructions and DAX measures. Customer-level exports stay local.
