@@ -4,9 +4,24 @@ Of 93,358 customers with delivered orders, **58.9%** had gone more than 180 full
 
 [Explore the customer analysis](notebooks/01_eda_and_feature_engineering.ipynb) · [See the forward test](notebooks/02_churn_prediction_model.ipynb) · [Build the Power BI report](powerbi/powerbi_build_guide.md)
 
-![Olist customer activity, monthly orders and time since last purchase](docs/activity.png)
+## Power BI · Customer activity
 
-This preview was rendered in Python. Run `python preview.py` after the first notebook to regenerate it from the local exports. The Power BI guide above covers the interactive report.
+![Power BI report showing delivered orders, repeat buyers, payments, customer region and time since last purchase](docs/overview.jpg)
+
+Only **2,801 customers (3.0%)** placed more than one delivered order. For a retention campaign, I would first separate one-time buyers from previous repeat buyers. The same gap between purchases may mean different things for those two groups.
+
+<details>
+<summary>See how selecting Southeast changes the report</summary>
+
+![Southeast selected in Power BI with updated cards and highlighted recency bands](docs/southeast.jpg)
+
+The Southeast accounted for 63,987 of 93,358 customers (68.5%) and R$9.96 million in payments. Within that region, 37,028 customers (57.9%) were inactive. Its large inactive population mostly reflects the size of its customer base.
+
+The cards update with the selection. The donut highlights the selected region against the full population. Its percentages and the headline remain national figures.
+
+</details>
+
+[Rebuild the Power BI view](powerbi/powerbi_build_guide.md) · [View the monthly trend in Python](docs/activity.png)
 
 ## Two questions, two populations
 

@@ -1,4 +1,21 @@
-# Olist report setup
+# Reproduce the Power BI screenshots
+
+The report uses 25 aggregate rows. No individual customer or order IDs are needed in Power BI.
+
+1. Run the first notebook following the [project instructions](../README.md#reproduce-the-analysis). Run `python powerbi/export_activity.py` from the project root.
+2. In Power BI, select **Create → Paste or manually enter data**. Paste the contents of `output/activity.tsv`, promote the first row to headers and name the table **Customer activity**.
+3. Keep Region and Last purchase as text, Payments (BRL) as a decimal number and the other columns as whole numbers. Confirm 25 rows before creating the report.
+4. Add a card visual with sums of Customers, Orders, Repeat buyers, Inactive and Payments (BRL). Rename Inactive to **Inactive >180 days** for this visual.
+5. Place a clustered bar chart with Region and summed Customers alongside a donut with Last purchase and summed Customers. Enable data labels on the bars and keep the default cross-highlighting.
+6. Test the selection. The national cards represent 93,358 customers and 96,478 orders. Selecting Southeast should return 63,987 customers and 66,205 orders. Select the bar again to reset.
+
+Each customer contributes to one region and one time band. Repeat buyers have at least two delivered orders. Inactive customers have more than 180 full days since their last purchase. The headline describes the full August 29, 2018 snapshot. Update it manually if you change the data.
+
+For the separate Python preview run `python preview.py` after the first notebook.
+
+## Optional detailed model and prediction analysis
+
+The following setup supports additional analysis beyond the pictured report. Use a separate model to avoid counting the same purchases twice.
 
 Run both notebooks first. Import the CSVs from `output/` using their filenames as table names without the extension. Set customer and order identifiers to Text, money and probabilities to Decimal Number, and counts and flags to Whole Number. Use the decimal point locale when importing CSVs.
 
