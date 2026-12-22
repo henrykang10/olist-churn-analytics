@@ -4,6 +4,8 @@ Of 93,358 customers with delivered orders, **58.9%** had gone more than 180 full
 
 [Explore the customer analysis](notebooks/01_eda_and_feature_engineering.ipynb) · [See the forward test](notebooks/02_churn_prediction_model.ipynb) · [Build the Power BI report](powerbi/powerbi_build_guide.md)
 
+[Explore the four RFM segments and download the Power BI project](rfm/)
+
 ## Power BI · Customer activity
 
 ![Power BI report showing delivered orders, repeat buyers, payments, customer region and time since last purchase](docs/overview.jpg)
